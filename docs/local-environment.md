@@ -9,7 +9,7 @@
 | Windows | `D:\resources\code\github\<仓库所有者>\Virelia` | 开发工具和 Windows 脚本 |
 | WSL Debian | `~/workspace/Virelia` | Ollama、Open WebUI 的 Compose 配置和本地数据 |
 
-两处是独立的 Git 工作区。盘点时两边均在 `init/personal-platform`，提交历史已分叉。WSL 的 `docker/vllm/docker-compose.yml` 还存在未提交的 Qwen 配置。同步前分别检查工作区，并单独保护 `docker/vllm/.env`、`data/` 等 Git 忽略项。
+Windows 是开发主目录。合并提交 `0568826` 保留了两端历史，`d310130` 收录了 WSL 的 Qwen 配置。WSL 仍保留独立工作区和原有未提交修改。已有容器仍挂载 WSL 数据，Windows 副本不会自动同步。详见[日常维护与整理结果](runbooks/local-maintenance.md)。
 
 ## 物理机和存储
 
@@ -77,7 +77,7 @@ Windows 侧以上端口由 wslrelay 在回环地址监听。未测试局域网�
 1. 先核实 vllm/vllm-openai:v0.26.0 是否还要离线使用。该镜像显示 28.1 GB，是最大的单项候选。Ollama 8.06 GB、Open WebUI 7.01 GB 仍有关联容器。
 2. Docker 报告 19 个镜像共 50.24 GB，其中可回收估算 30.99 GB。构建缓存 5.137 GB，其中约 514 MB 可回收。共享层、文件系统和 VHDX 分配会影响实际释放量，不能直接累加。/var/lib/containerd 约 50 GiB 与镜像统计有重叠。
 3. 11 个本地卷共 2.09 GB，均有关联。先核实停止的 QA 容器和数据保留要求。数据库先做一致性备份，保留模型、WebUI 和 OCR 数据。避免全局清卷或手工删除容器存储目录。
-4. 若目标是增加 Windows 可用空间，清理后分别复测 Docker、Debian 和 D 盘。WSL 内释放空间后，VHDX 文件可能仍维持原大小。C 盘需另查 Windows 缓存，本次未扫描个人文件。
+4. 若目标是增加 Windows 可用空间，清理后分别复测 Docker、Debian 和 D 盘。WSL 内释放空间后，VHDX 文件可能仍维持原大小。迁移后的磁盘余量和开发缓存统计见[维护记录](runbooks/local-maintenance.md)。
 
 ## 复查命令
 
