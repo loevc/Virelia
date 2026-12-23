@@ -6,7 +6,11 @@ services:
     container_name: vllm
 
     volumes:
-      - ../../data/vllm:/root/.cache/huggingface
+      - type: bind
+        source: ${VIRELIA_DATA_DIR:-/srv/virelia/data}/vllm
+        target: /root/.cache/huggingface
+        bind:
+          create_host_path: false
 
     environment:
       - HF_TOKEN=${HF_TOKEN}

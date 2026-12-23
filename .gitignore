@@ -27,6 +27,14 @@ target/
 
 # Docker
 data/
+!/data/
+/data/**
+!/data/*/
+!/data/*/.gitkeep
+!/data/
+/data/**
+!/data/*/
+!/data/*/.gitkeep
 
 # Models
 models/checkpoints/

@@ -25,7 +25,11 @@ services:
 
     volumes:
 
-      - ../../data/open-webui:/app/backend/data
+      - type: bind
+        source: ${VIRELIA_DATA_DIR:-/srv/virelia/data}/open-webui
+        target: /app/backend/data
+        bind:
+          create_host_path: false
 
 
     networks:

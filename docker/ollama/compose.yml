@@ -10,7 +10,11 @@ services:
       - "11434:11434"
 
     volumes:
-      - ../../data/ollama:/root/.ollama
+      - type: bind
+        source: ${VIRELIA_DATA_DIR:-/srv/virelia/data}/ollama
+        target: /root/.ollama
+        bind:
+          create_host_path: false
 
     networks:
       - ai-network

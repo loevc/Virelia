@@ -7,9 +7,10 @@
 | 环境 | 项目路径 | 用途 |
 |---|---|---|
 | Windows | `D:\resources\code\github\<仓库所有者>\Virelia` | 开发工具和 Windows 脚本 |
-| WSL Debian | `~/workspace/Virelia` | Ollama、Open WebUI 的 Compose 配置和本地数据 |
+| WSL 工作入口 | `~/workspace/Virelia` → `/mnt/d/resources/code/github/loevc/Virelia` | 软链接，和 Windows 共用源码、配置及 Git 索引 |
+| WSL 运行数据 | `/srv/virelia/data` | Linux 原生文件系统上的模型、数据库、上传文件和缓存 |
 
-Windows 是开发主目录。合并提交 `0568826` 保留了两端历史，`d310130` 收录了 WSL 的 Qwen 配置。WSL 仍保留独立工作区和原有未提交修改。已有容器仍挂载 WSL 数据，Windows 副本不会自动同步。详见[日常维护与整理结果](runbooks/local-maintenance.md)。
+Windows 是唯一仓库。合并提交 `0568826` 保留两端历史，`d310130` 收录了 WSL 的 Qwen 配置。原 WSL 工作区和 Windows 重复数据均已在校验后删除。项目内的 `data/` 只保留目录占位，实际运行数据和后续备份以 `/srv/virelia/data/` 为准。详见[维护记录](runbooks/local-maintenance.md)。
 
 ## 物理机和存储
 
@@ -70,7 +71,7 @@ Windows 侧以上端口由 wslrelay 在回环地址监听。未测试局域网�
 
 ### 已停止的容器与本地数据
 
-共 16 个容器，3 个运行，13 个停止。停止项为 10 个 Nerine MySQL 测试容器、Ollama、Open WebUI（退出码 137，原因未核实）和 hello-world。Ollama、Open WebUI 的 Compose 文件在 WSL Virelia/docker 下，绑定数据分别约 8.7 GiB、1.1 MiB。vLLM 有镜像，未见容器。
+迁移后共 16 个容器。MySQL、Redis 和 OCR 运行中，10 个 Nerine MySQL 测试容器及 hello-world 已退出。Ollama 和 Open WebUI 使用原镜像重建，处于 created 状态，分别挂载 `/srv/virelia/data/ollama` 和 `/srv/virelia/data/open-webui`。vLLM 仅有镜像，Compose 使用 `/srv/virelia/data/vllm`。
 
 ## 存储占用与整理建议
 

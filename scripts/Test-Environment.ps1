@@ -25,7 +25,11 @@ if ($MeasureCaches) {
         }
     }
 }
-wsl.exe -d Debian -u loevc --exec git --no-optional-locks -C /home/loevc/workspace/Virelia status -sb
-if ($LASTEXITCODE) { throw 'Cannot inspect WSL repository' }
+$link = '/home/loevc/workspace/Virelia'
+wsl.exe -d Debian -u loevc --cd $root --exec test -L $link
+if ($LASTEXITCODE) { throw "Expected WSL symlink at $link" }
+wsl.exe -d Debian -u loevc --cd $root --exec test $link -ef .
+if ($LASTEXITCODE) { throw 'WSL link does not resolve to the Windows project' }
+"WSL link OK: $link -> $root"
 wsl.exe -d Debian -u root --cd $root --exec bash scripts/setup.sh
 if ($LASTEXITCODE) { throw 'Debian checks failed' }
