@@ -32,7 +32,9 @@ Windows 维护唯一工作区。Debian 的 `~/workspace/Virelia` 是指向 Windo
 
 ## Debian 代理
 
-[统一代理操作手册](docs/proxy.md) · 在 PowerShell 运行 `.\scripts\Proxy.ps1 check`，或在 Debian Bash 运行 `vproxy check`。支持 `enable`、`disable`、`set IPv4:端口`。切换 Docker 代理可能短暂中断运行中的服务。
+`vproxy`（Virelia Proxy）是本项目为 WSL Debian 定义的 Bash 函数。初始化后可在任意目录运行 `vproxy check`，用 `type vproxy` 查看定义。Windows PowerShell 入口为 `.\scripts\Proxy.ps1 check`。
+
+开启、关闭、修改地址和排查命令加载问题见[统一代理操作手册](docs/proxy.md)。切换 Docker 代理可能短暂中断运行中的服务。
 
 ## Roadmap
 
