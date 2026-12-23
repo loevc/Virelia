@@ -2,21 +2,15 @@ x-vllm-common: &vllm-common
 
   image: vllm/vllm-openai:v0.26.0
 
+  env_file:
+    - path: /srv/virelia/configs/containers.env
+      required: false
+
   volumes:
     - ../../data/vllm:/root/.cache/huggingface
 
   environment:
     - HF_TOKEN=${HF_TOKEN}
-    
-    - HTTP_PROXY=http://192.168.1.10:7890
-    - HTTPS_PROXY=http://192.168.1.10:7890
-
-    - http_proxy=http://192.168.1.10:7890
-    - https_proxy=http://192.168.1.10:7890
-
-    - NO_PROXY=localhost,127.0.0.1
-    - no_proxy=localhost,127.0.0.1
-
 
   ipc: host
 

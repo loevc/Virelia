@@ -9,7 +9,7 @@
 | [Docker](#docker) | Engine、Compose、代理、GPU、网络 | `/etc/docker/daemon.json`、systemd drop-in |
 | [应用容器](#应用容器) | MySQL、Redis、OCR、Ollama、Open WebUI、vLLM | WSL 挂载目录、各项目 Compose 文件 |
 
-**已有机器先执行文末验收。** 新装命令会写配置或创建容器，不能整篇连续执行。Windows 主仓库为 `D:\resources\code\github\loevc\Virelia`，WSL 的 `/home/loevc/workspace/Virelia` 是同一仓库的软链接。Linux 运行数据独立存放在 `/srv/virelia/data`。密码、令牌、私钥和实际代理主机不写入仓库。
+**已有机器先执行文末验收。** 新装命令会写配置或创建容器，不能整篇连续执行。Windows 主仓库为 `D:\resources\code\github\loevc\Virelia`，WSL 的 `/home/loevc/workspace/Virelia` 是同一仓库的软链接。Linux 运行数据独立存放在 `/srv/virelia/data`。密码、令牌和私钥不写入仓库。代理地址由[统一代理入口](proxy.md)管理。
 
 ## Windows
 
@@ -188,20 +188,11 @@ sudo docker info --format '{{.Driver}} {{.DockerRootDir}} {{.DefaultRuntime}}'
 
 上面安装当前源的候选版本。需固定版本时先用 `apt-cache madison docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin` 查询当前发行版可用版本，再用完整的 `包名=版本` 安装。不要只备份 Docker 根目录，参见 [containerd 镜像存储](https://docs.docker.com/engine/storage/containerd/)。
 
-### Docker 拉取代理
+### Debian 与 Docker 统一代理
 
-本机 `/etc/systemd/system/docker.service.d/http-proxy.conf` 设置 HTTP_PROXY、HTTPS_PROXY 和 NO_PROXY。前两者使用 HTTP 代理的 7890 端口，主机地址与 vLLM Compose 内的代理不同。代理用于守护进程拉镜像，容器内的下载另行配置。无需代理的网络可跳过本节。
+本机使用 `192.168.1.12:7890`。Bash、APT、Git、Docker 镜像拉取和三个 AI 服务由同一套命令管理。新机完成 Docker 安装和项目软链接配置后，先执行 `sudo bash scripts/proxy/manage.sh setup`，再部署 AI 服务。现机用 `vproxy check` 检测。无需重复编辑 systemd drop-in 或逐个修改 Compose。
 
-按 [Docker 代理文档](https://docs.docker.com/engine/daemon/proxy/) 运行 `sudo mkdir -p /etc/systemd/system/docker.service.d`，再用 `sudoedit /etc/systemd/system/docker.service.d/http-proxy.conf` 编辑。下例把 PROXY_HOST 换成从 Debian 可访问的实际地址，排除项按网络调整。
-
-```ini
-[Service]
-Environment="HTTP_PROXY=http://PROXY_HOST:7890"
-Environment="HTTPS_PROXY=http://PROXY_HOST:7890"
-Environment="NO_PROXY=localhost,127.0.0.1,::1"
-```
-
-执行 `sudo systemctl daemon-reload`。可与下一节合并为一次重启。若跳过 GPU 配置，在维护窗口执行 `sudo systemctl restart docker`。验证 `systemctl show docker -p DropInPaths`，有网络时用 `sudo docker run --rm hello-world` 验证基础运行。已有本地镜像时该命令不一定测试拉取。
+详见[统一代理手册](proxy.md)。切换守护进程的实际代理会重启 Docker，可能影响其他项目。配置 NVIDIA 运行时时也需预留服务窗口。
 
 ### NVIDIA 容器运行时
 
@@ -300,7 +291,7 @@ sudo install -d -m 0700 /srv/virelia/{secrets,migration}
 mkdir -p /srv/virelia/data/{ollama,open-webui,vllm}
 ```
 
-若有备份，先恢复运行数据及权限。启动前检查对外发布的端口和 vLLM 下载代理。仅本机使用时可把发布端口改成 `127.0.0.1:主机端口:容器端口`。latest 和 main 标签会变化。现机不需要重新拉取模型，直接启动已创建容器即可，见[运行维护](runbooks/local-maintenance.md)。以下是新机部署示例。
+若有备份，先恢复运行数据及权限。启动前检查对外发布的端口，并在仓库中按[统一代理手册](proxy.md)完成初始化。仅本机使用时可把发布端口改成 `127.0.0.1:主机端口:容器端口`。latest 和 main 标签会变化。现机不需要重新拉取模型，直接启动已创建容器即可，见[运行维护](runbooks/local-maintenance.md)。以下是新机部署示例。
 
 ```bash
 cd ~/workspace/Virelia
@@ -337,7 +328,7 @@ curl -fsS http://127.0.0.1:8000/v1/models
 | systemctl 无法连接 | PID 1、`/etc/wsl.conf`、是否重新启动过对应发行版 |
 | Docker permission denied | 先用 `sudo docker version` 验证，保留原套接字权限 |
 | 守护进程启动失败 | `sudo dockerd --validate --config-file=/etc/docker/daemon.json`、`sudo journalctl -u docker -n 50 --no-pager`，只在本机查看日志 |
-| 拉不到镜像、模型 | 分别检查 Docker 守护进程、容器内代理和模型仓库权限 |
+| 拉不到镜像、模型 | 先运行 `vproxy check`，再核对镜像及模型仓库权限 |
 | WebUI 无模型 | 确认服务已启动、同属 ai-network、Ollama 标签列表与挂载目录正确 |
 | 磁盘不足 | `df -h / /mnt/d`、`sudo docker system df` 和 Windows D 盘余量共同判断 |
 

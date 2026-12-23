@@ -5,6 +5,10 @@ services:
 
     container_name: vllm
 
+    env_file:
+      - path: /srv/virelia/configs/containers.env
+        required: false
+
     volumes:
       - type: bind
         source: ${VIRELIA_DATA_DIR:-/srv/virelia/data}/vllm
@@ -14,17 +18,6 @@ services:
 
     environment:
       - HF_TOKEN=${HF_TOKEN}
-
-      - HTTP_PROXY=http://192.168.1.10:7890
-      - HTTPS_PROXY=http://192.168.1.10:7890
-      - ALL_PROXY=http://192.168.1.10:7890
-
-      - http_proxy=http://192.168.1.10:7890
-      - https_proxy=http://192.168.1.10:7890
-
-      - NO_PROXY=localhost,127.0.0.1
-      - no_proxy=localhost,127.0.0.1
-      
       # - VLLM_USE_V1=0
       - VLLM_WSL2_ENABLE_PIN_MEMORY=1
 

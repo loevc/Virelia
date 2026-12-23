@@ -45,6 +45,10 @@ Windows 已移除 15 个重复文件，共 9,277,304,944 字节（约 8.64 GiB�
 
 **备份源为 Debian 的 `/srv/virelia/data/`。** Windows 项目及其 WSL 软链接均不含运行数据。备份前停止写入或使用数据库一致性备份，保留 Linux 属主和权限，并把备份另存到独立介质。
 
+## 统一代理
+
+在 Windows 仓库运行 `.\scripts\Proxy.ps1 check`，或在 Debian 交互式 Bash 运行 `vproxy check`。开启、关闭、修改地址及备份位置见[统一代理手册](../proxy.md)。切换守护进程代理会重启 Docker，先安排服务窗口。常规环境巡检不主动访问外网。
+
 ## 日常操作与巡检
 
 Windows 运行 `Test-Environment.ps1` 检查仓库、工具和软链接目标，调用 Debian root 执行 `scripts/setup.sh`。该脚本检查 systemd、Docker、ai-network、Compose、数据目录及已有容器的读写挂载。只在可信工作区执行。巡检不启动应用。

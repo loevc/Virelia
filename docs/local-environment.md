@@ -55,6 +55,10 @@ Conda 另有 Orbitask（3.11.15）、aether_expand（3.12.5）、d2l（3.9.19）
 
 默认用户使用 Bash，属于 sudo 组，直接访问 Docker 套接字被拒。root 可直接运行 Docker。Git 2.47.3 可用。默认用户的登录环境未找到 Linux 原生 Python 3、Go、Java、Node、GCC、Make、CMake、Rust、nvcc。npm 来自挂载的 Windows 路径。按需补齐原生工具即可。
 
+### 统一代理
+
+Debian 的 loevc 和 root 终端、APT、Git、Docker Engine、Ollama、Open WebUI、vLLM 使用同一代理配置，初始地址为 `192.168.1.12:7890`，当前值以 `/srv/virelia/configs/proxy.env` 为准。Windows Git 维持原配置。详见[统一代理手册](proxy.md)。
+
 ### 系统服务与 Docker
 
 运行中的 systemd 服务包括 containerd、docker、cron、dbus、getty、journald、logind、udevd 和两个用户管理器，未列出失败单元。Docker 和 containerd 已启用。Docker Engine 29.6.1，Compose 5.3.1，数据根 /var/lib/docker，默认 runc，已注册 nvidia，NVIDIA Container Toolkit 1.19.1-1。

@@ -9,6 +9,10 @@ services:
     ports:
       - "11434:11434"
 
+    env_file:
+      - path: /srv/virelia/configs/containers.env
+        required: false
+
     volumes:
       - type: bind
         source: ${VIRELIA_DATA_DIR:-/srv/virelia/data}/ollama
